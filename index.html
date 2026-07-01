@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>海外销售业绩综合测算工具 | Sales Performance Calculator</title>
+    <style>
+        *{box-sizing:border-box;font-family:"Microsoft YaHei",微软雅黑,sans-serif;margin:0;padding:0}
+        body{background:#f0f2f5;padding:16px}
+        .header-bar{
+            max-width:600px;
+            margin:0 auto 12px;
+            text-align:right;
+        }
+        .lang-btn{
+            padding:6px 12px;
+            border:1px solid #1677ff;
+            background:#fff;
+            color:#1677ff;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:14px;
+        }
+        .lang-btn.active{
+            background:#1677ff;
+            color:#fff;
+        }
+        .container{max-width:600px;margin:0 auto;padding:26px;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+        h2{text-align:center;margin-bottom:24px;color:#1f2937;font-size:20px}
+        .item{margin:16px 0}
+        .row-two-col{display:flex;gap:14px;margin:16px 0}
+        .col-half{width:50%}
+        label{display:block;margin-bottom:6px;font-weight:500;font-size:15px;color:#333}
+        input,select{width:100%;padding:12px;font-size:16px;border:1px solid #e2e5ea;border-radius:8px;outline:none;transition:border 0.2s}
+        input:focus,select:focus{border-color:#1677ff}
+        input[readonly]{background:#f7f8fa;color:#333;cursor:not-allowed}
+        button{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;margin-top:4px;cursor:pointer;transition:opacity 0.2s}
+        button:active{opacity:0.85}
+        .btn-forward{background:#1677ff;color:#fff}
+        .btn-reverse{background:#00b42a;color:#fff}
+        .coef-tip{color:#555;font-size:14px;margin:8px 0}
+        .block-title{font-size:17px;font-weight:bold;margin:24px 0 10px 0;padding-bottom:6px;border-bottom:1px solid #eee;color:#1f2937}
+        .result-wrap{margin-top:12px;padding:16px;background:#f7f8fa;border-radius:10px;line-height:1.8;color:#333}
+        .api-tip{font-size:13px;color:#888;margin-top:4px}
+        .text-en{display:none;}
+        .text-zh{display:block;}
+    </style>
+</head>
+<body>
+<div class="header-bar">
+    <button class="lang-btn" id="btnZh">中文</button>
+    <button class="lang-btn" id="btnEn">English</button>
+</div>
+<div class="container">
+    <h2>
+        <span class="text-zh">海外销售业绩综合测算工具</span>
+        <span class="text-en">Overseas Sales Calculator</span>
+    </h2>
+
+    <!-- 已删除中文里“（全局共用）” -->
+    <div class="block-title">
+        <span class="text-zh">基础信息</span>
+        <span class="text-en">Basic Info</span>
+    </div>
+
+    <div class="item">
+        <label>
+            <span class="text-zh">所属海外代表处</span>
+            <span class="text-en">Office Country</span>
+        </label>
+        <select id="deptSelect">
+            <option value="">
+                <span class="text-zh">请选择代表处</span>
+                <span class="text-en">Select Office</span>
+            </option>
+            <option value="Brazil">Brazil</option>
+            <option value="Chile">Chile</option>
+            <option value="Germany">Germany</option>
+            <option value="Indonesia">Indonesia</option>
+            <option value="Italy">Italy</option>
+            <option value="Japan">Japan</option>
+            <option value="Kazakhstan">Kazakhstan</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Mexico">Mexico</option>
+            <option value="Pakistan">Pakistan</option>
+            <option value="Philippines">Philippines</option>
+            <option value="Poland">Poland</option>
+            <option value="RepublicOfKorea">Republic of Korea</option>
+            <option value="SaudiArabia">Saudi Arabia</option>
+            <option value="Serbia">Serbia</option>
+            <option value="Singapore">Singapore</option>
+            <option value="SouthAfrica">South Africa</option>
+            <option value="Spain">Spain</option>
+            <option value="Thailand">Thailand</option>
+            <option value="Turkey">Turkey</option>
+            <option value="UAE">United Arab Emirates</option>
+            <option value="UK">United Kingdom</option>
+            <option value="Uzbekistan">Uzbekistan</option>
+            <option value="Vietnam">Vietnam</option>
+        </select>
+    </div>
+
+    <div class="row-two-col">
+        <div class="col-half">
+            <label>β1 <span class="text-zh">占比</span><span class="text-en">Ratio</span></label>
+            <input type="text" id="beta1Ratio" readonly>
+        </div>
+        <div class="col-half">
+            <label>β2 <span class="text-zh">占比</span><span class="text-en">Ratio</span></label>
+            <input type="text" id="beta2Ratio" readonly>
+        </div>
+    </div>
+    <div class="coef-tip" id="coefShow"></div>
+
+    <div class="item">
+        <label>
+            <span class="text-zh">业绩目标</span>
+            <span class="text-en">Target Sales</span>
+        </label>
+        <input type="number" id="targetInput">
+        <div class="api-tip">
+            <span class="text-zh">预留接口，可对接内部业务系统拉取目标数据</span>
+            <span class="text-en">API ready for system auto-fill</span>
+        </div>
+    </div>
+
+    <div class="row-two-col">
+        <div class="col-half">
+            <label>
+                <span class="text-zh">已完成β1业绩</span>
+                <span class="text-en">Completed β1</span>
+            </label>
+            <input type="number" id="beta1Done">
+        </div>
+        <div class="col-half">
+            <label>
+                <span class="text-zh">已完成β2业绩</span>
+                <span class="text-en">Completed β2</span>
+            </label>
+            <input type="number" id="beta2Done">
+        </div>
+    </div>
+
+    <div class="block-title">
+        <span class="text-zh">正向测算：计算当前综合完成率</span>
+        <span class="text-en">Check Current Completion Rate</span>
+    </div>
+    <button class="btn-forward" onclick="calcForward()">
+        <span class="text-zh">一键计算当前完成率</span>
+        <span class="text-en">Calculate Now</span>
+    </button>
+    <div class="result-wrap" id="forwardResult"></div>
+
+    <div class="block-title">
+        <span class="text-zh">逆向测算：达成目标所需补充业绩</span>
+        <span class="text-en">Calculate Missing Sales</span>
+    </div>
+    <div class="item">
+        <label>
+            <span class="text-zh">目标完成率（%）</span>
+            <span class="text-en">Target Rate (%)</span>
+        </label>
+        <input type="number" id="targetRate">
+    </div>
+    <button class="btn-reverse" onclick="calcReverse()">
+        <span class="text-zh">一键测算需补充业绩</span>
+        <span class="text-en">Calculate Gap</span>
+    </button>
+    <div class="result-wrap" id="reverseResult"></div>
+</div>
+
+<script>
+// 语言文字库
+const langText = {
+    zh: {
+        selectOffice: "请选择代表处",
+        tipOffice: "当前代表处：β1占比{beta1}%，β2占比{beta2}%",
+        errNoOffice: "请先选择海外代表处",
+        errTargetZero: "业绩目标不能为0，请重新输入",
+        errNoRatio: "请先选择代表处，自动带出β1/β2占比后再计算",
+        errRateZero: "目标完成率必须大于0，请重新输入",
+        below60: "未达到门槛",
+        below100: "未达成目标",
+        over100: "已超额完成目标",
+        forwardTitle: "正向计算明细",
+        itemBetaRatio: "β1占比：{b1}% ｜ β2占比：{b2}%",
+        itemDone: "已完成β1业绩：{d1} ｜ 已完成β2业绩：{d2}",
+        itemTarget: "业绩目标：{t}",
+        itemWeightNow: "分子（当前加权业绩）：{w}",
+        itemWeightTotal: "分母（加权目标总值）：{dt}",
+        rateText: "当前综合完成率：{r}%，状态：{s}",
+        reverseTitle: "测算结果",
+        reverseDetailTitle: "逆向测算明细",
+        reverseOverTip: "当前综合完成率 <span style=\"color:#00b42a;font-weight:bold\">{cr}%</span> 已高于目标完成率{tr}%，无需补充业绩。",
+        itemTargetRate: "目标完成率：{tr}%",
+        itemNeedTotal: "达成目标所需总加权值：{nt}",
+        itemGap: "加权缺口：{g}",
+        plan1: "补齐方案1（仅新增β1，β2不再追加）：需补充β1业绩 {v}",
+        plan2: "补齐方案2（仅新增β2，β1不再追加）：需补充β2业绩 {v}"
+    },
+    en: {
+        selectOffice: "Select Office",
+        tipOffice: "Office: β1 {beta1}%, β2 {beta2}%",
+        errNoOffice: "Please select an office first",
+        errTargetZero: "Target cannot be zero",
+        errNoRatio: "Select office to load ratio data",
+        errRateZero: "Target rate must be above 0",
+        below60: "Below minimum threshold",
+        below100: "Not hit target",
+        over100: "Exceed target",
+        forwardTitle: "Calculation Details",
+        itemBetaRatio: "β1 Ratio: {b1}% | β2 Ratio: {b2}%",
+        itemDone: "Completed β1: {d1} | Completed β2: {d2}",
+        itemTarget: "Target Sales: {t}",
+        itemWeightNow: "Current Weighted Value: {w}",
+        itemWeightTotal: "Total Weighted Target: {dt}",
+        rateText: "Completion Rate: <span style=\"{style}\">{r}%</span>, Status: {s}",
+        reverseTitle: "Result",
+        reverseDetailTitle: "Gap Calculation Details",
+        reverseOverTip: "Current rate <span style=\"color:#00b42a;font-weight:bold\">{cr}%</span> is higher than target {tr}%. No extra sales needed.",
+        itemTargetRate: "Target Rate: {tr}%",
+        itemNeedTotal: "Required total weighted value: {nt}",
+        itemGap: "Weight gap: {g}",
+        plan1: "Plan 1 (Only add β1): Need β1 sales {v}",
+        plan2: "Plan 2 (Only add β2): Need β2 sales {v}"
+    }
+};
+
+let currentLang = "zh";
+let lastReverseTargetRate = null;
+const deptConfig = {
+    Brazil: { beta1: 100, beta2: 0 },
+    Chile: { beta1: 65, beta2: 35 },
+    Germany: { beta1: 39, beta2: 61 },
+    Indonesia: { beta1: 49, beta2: 51 },
+    Italy: { beta1: 45, beta2: 55 },
+    Japan: { beta1: 70, beta2: 30 },
+    Kazakhstan: { beta1: 29, beta2: 71 },
+    Malaysia: { beta1: 67, beta2: 33 },
+    Mexico: { beta1: 47, beta2: 53 },
+    Pakistan: { beta1: 51, beta2: 49 },
+    Philippines: { beta1: 44, beta2: 56 },
+    Poland: { beta1: 43, beta2: 57 },
+    RepublicOfKorea: { beta1: 40, beta2: 60 },
+    SaudiArabia: { beta1: 68, beta2: 32 },
+    Serbia: { beta1: 47, beta2: 53 },
+    Singapore: { beta1: 17, beta2: 83 },
+    SouthAfrica: { beta1: 59, beta2: 41 },
+    Spain: { beta1: 59, beta2: 41 },
+    Thailand: { beta1: 51, beta2: 49 },
+    Turkey: { beta1: 44, beta2: 56 },
+    UAE: { beta1: 49, beta2: 51 },
+    UK: { beta1: 50, beta2: 50 },
+    Uzbekistan: { beta1: 36, beta2: 64 },
+    Vietnam: { beta1: 48, beta2: 52 }
+};
+
+// 切换语言
+function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem("calcLang", lang);
+    document.getElementById("btnZh").classList.toggle("active", lang === "zh");
+    document.getElementById("btnEn").classList.toggle("active", lang === "en");
+    document.querySelectorAll(".text-zh").forEach(el => el.style.display = lang === "zh" ? "block" : "none");
+    document.querySelectorAll(".text-en").forEach(el => el.style.display = lang === "en" ? "block" : "none");
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+}
+
+const savedLang = localStorage.getItem("calcLang");
+if(savedLang) setLang(savedLang);
+else setLang("zh");
+
+document.getElementById("btnZh").onclick = () => setLang("zh");
+document.getElementById("btnEn").onclick = () => setLang("en");
+
+document.getElementById("deptSelect").onchange = function(){
+    const txt = langText[currentLang];
+    const selectCode = this.value;
+    const beta1Input = document.getElementById("beta1Ratio");
+    const beta2Input = document.getElementById("beta2Ratio");
+    const tipDom = document.getElementById("coefShow");
+
+    if(!selectCode){
+        beta1Input.value = "";
+        beta2Input.value = "";
+        tipDom.innerText = "";
+        return;
+    }
+    const cfg = deptConfig[selectCode];
+    beta1Input.value = cfg.beta1 + "%";
+    beta2Input.value = cfg.beta2 + "%";
+    tipDom.innerText = txt.tipOffice.replace("{beta1}", cfg.beta1).replace("{beta2}", cfg.beta2);
+}
+
+function getCommonData(){
+    const txt = langText[currentLang];
+    const deptCode = document.getElementById("deptSelect").value;
+    const target = Number(document.getElementById("targetInput").value);
+    const beta1Str = document.getElementById("beta1Ratio").value.replace("%","");
+    const beta2Str = document.getElementById("beta2Ratio").value.replace("%","");
+    const beta1Rate = Number(beta1Str);
+    const beta2Rate = Number(beta2Str);
+    const beta1Done = Number(document.getElementById("beta1Done").value || 0);
+    const beta2Done = Number(document.getElementById("beta2Done").value || 0);
+
+    if(!deptCode) return {err: txt.errNoOffice};
+    if(target <= 0) return {err: txt.errTargetZero};
+    if(isNaN(beta1Rate) || isNaN(beta2Rate)) return {err: txt.errNoRatio};
+
+    const D = target * (beta1Rate / 100) * 3.8 + target * (beta2Rate / 100);
+    const currentWeight = beta1Done * 3.8 + beta2Done;
+
+    return {
+        target, beta1Rate, beta2Rate, beta1Done, beta2Done, D, currentWeight, err:null
+    }
+}
+
+function calcForward(){
+    const txt = langText[currentLang];
+    const data = getCommonData();
+    const resDom = document.getElementById("forwardResult");
+    const reverseDom = document.getElementById("reverseResult");
+    if(data.err){
+        resDom.innerText = data.err;
+        reverseDom.innerText = "";
+        return;
+    }
+    const finalRate = data.currentWeight / data.D;
+    const ratePercent = (finalRate * 100).toFixed(2);
+    let rateStyle, statusText;
+
+    if (finalRate < 0.6) {
+        rateStyle = "color:#ff4d4f;font-weight:bold;";
+        statusText = txt.below60;
+    } else if (finalRate < 1) {
+        rateStyle = "color:#1677ff;font-weight:bold;";
+        statusText = txt.below100;
+    } else {
+        rateStyle = "color:#00b42a;font-weight:bold;";
+        statusText = txt.over100;
+    }
+
+    // 中文模板直接内嵌span颜色，英文模板传入style变量
+    if(currentLang === "zh"){
+        resDom.innerHTML = `
+            <strong>${txt.forwardTitle}</strong><br>
+            ${txt.itemBetaRatio.replace("{b1}",data.beta1Rate).replace("{b2}",data.beta2Rate)}<br>
+            ${txt.itemDone.replace("{d1}",data.beta1Done.toFixed(2)).replace("{d2}",data.beta2Done.toFixed(2))}<br>
+            ${txt.itemTarget.replace("{t}",data.target)}<br>
+            ${txt.itemWeightNow.replace("{w}",data.currentWeight.toFixed(2))}<br>
+            ${txt.itemWeightTotal.replace("{dt}",data.D.toFixed(2))}<br>
+            <hr>
+            <strong>当前综合完成率：<span style="${rateStyle}">${ratePercent}%</span>，状态：${statusText}</strong>
+        `;
+    }else{
+        let rateLine = txt.rateText.replace("{style}",rateStyle).replace("{r}",ratePercent).replace("{s}",statusText);
+        resDom.innerHTML = `
+            <strong>${txt.forwardTitle}</strong><br>
+            ${txt.itemBetaRatio.replace("{b1}",data.beta1Rate).replace("{b2}",data.beta2Rate)}<br>
+            ${txt.itemDone.replace("{d1}",data.beta1Done.toFixed(2)).replace("{d2}",data.beta2Done.toFixed(2))}<br>
+            ${txt.itemTarget.replace("{t}",data.target)}<br>
+            ${txt.itemWeightNow.replace("{w}",data.currentWeight.toFixed(2))}<br>
+            ${txt.itemWeightTotal.replace("{dt}",data.D.toFixed(2))}<br>
+            <hr>
+            <strong>${rateLine}</strong>
+        `;
+    }
+
+    if(lastReverseTargetRate !== null && lastReverseTargetRate > 0){
+        syncReverseCalc(data, finalRate, lastReverseTargetRate);
+    }
+}
+
+function calcReverse(){
+    const txt = langText[currentLang];
+    const data = getCommonData();
+    const resDom = document.getElementById("reverseResult");
+    if(data.err){
+        resDom.innerText = data.err;
+        return;
+    }
+    const targetRateInput = Number(document.getElementById("targetRate").value);
+    if(targetRateInput <= 0){
+        resDom.innerText = txt.errRateZero;
+        return;
+    }
+    lastReverseTargetRate = targetRateInput;
+    const finalRate = data.currentWeight / data.D;
+    syncReverseCalc(data, finalRate, targetRateInput);
+}
+
+function syncReverseCalc(data, currentRate, targetRateInput){
+    const txt = langText[currentLang];
+    const resDom = document.getElementById("reverseResult");
+    const targetRate = targetRateInput / 100;
+    const totalNeedWeight = targetRate * data.D;
+    const weightGap = totalNeedWeight - data.currentWeight;
+
+    if(currentRate >= targetRate){
+        resDom.innerHTML = `
+            <strong>${txt.reverseTitle}</strong><br>
+            ${txt.reverseOverTip.replace("{cr}",(currentRate*100).toFixed(2)).replace("{tr}",targetRateInput)}
+        `;
+        return;
+    }
+
+    const onlyAddBeta1 = weightGap / 3.8;
+    const onlyAddBeta2 = weightGap;
+    resDom.innerHTML = `
+        <strong>${txt.reverseDetailTitle}</strong><br>
+        ${txt.itemTargetRate.replace("{tr}",targetRateInput)}<br>
+        ${txt.itemBetaRatio.replace("{b1}",data.beta1Rate).replace("{b2}",data.beta2Rate)}<br>
+        ${txt.itemWeightNow.replace("{w}",data.currentWeight.toFixed(2))}<br>
+        ${txt.itemNeedTotal.replace("{nt}",totalNeedWeight.toFixed(2))}<br>
+        ${txt.itemGap.replace("{g}",weightGap.toFixed(2))}<br>
+        <hr>
+        <strong>${txt.plan1.replace("{v}",onlyAddBeta1.toFixed(2))}</strong><br>
+        <strong>${txt.plan2.replace("{v}",onlyAddBeta2.toFixed(2))}</strong>
+    `;
+}
+</script>
+</body>
+</html>
